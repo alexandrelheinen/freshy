@@ -3,7 +3,7 @@
 | Path          | Description                                          |
 | ------------- | ---------------------------------------------------- |
 | `cloudflare/` | R2, Pages, Workers setup guide and wrangler template |
-| `terraform/`  | Terraform lab: import existing Cloudflare resources  |
+| `terraform/`  | Terraform lab: Cloudflare module + prod/staging envs  |
 
 **All platforms (Pages, Worker, D1, R2, Clerk, …):** [docs/platforms.md](../docs/platforms.md)
 
