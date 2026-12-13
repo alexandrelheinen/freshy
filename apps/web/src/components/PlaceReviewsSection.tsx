@@ -35,12 +35,14 @@ function ReviewAvatar({ name, avatarUrl }: { name: string; avatarUrl: string | n
 }
 
 function ReviewCard({ review }: { review: PlaceReviewDto }) {
+  const displayName = review.user?.displayName?.trim() || 'Anonymous';
+  const avatarUrl = review.user?.avatarUrl ?? null;
   return (
     <div className="rounded-xl border border-outline-variant/30 bg-surface-container-low p-4">
       <div className="mb-2 flex items-center gap-3">
-        <ReviewAvatar name={review.user.displayName} avatarUrl={review.user.avatarUrl} />
+        <ReviewAvatar name={displayName} avatarUrl={avatarUrl} />
         <div>
-          <h4 className="font-title-md leading-none text-on-surface">{review.user.displayName}</h4>
+          <h4 className="font-title-md leading-none text-on-surface">{displayName}</h4>
           <span className="font-body-sm text-outline">{formatRelativeTime(review.createdAt)}</span>
         </div>
       </div>
@@ -150,6 +152,32 @@ function PlaceReviewForm({ placeId, onSaved }: { placeId: string; onSaved: () =>
   );
 }
 
+function ReviewAuthGate({ placeId, onSaved }: { placeId: string; onSaved: () => void }) {
+  const { isLoaded, isSignedIn } = useAuth();
+
+  if (!isLoaded) {
+    return <p className="mb-4 font-body-sm text-on-surface-variant">Loading review form…</p>;
+  }
+
+  if (isSignedIn) {
+    return <PlaceReviewForm placeId={placeId} onSaved={onSaved} />;
+  }
+
+  return (
+    <GlassCard className="mb-6 p-4">
+      <p className="font-body-sm text-on-surface-variant">Sign in to write a climate review.</p>
+      <SignInButton mode="modal">
+        <button
+          type="button"
+          className="mt-3 rounded-xl bg-primary px-6 py-2.5 font-label-caps text-on-primary"
+        >
+          Sign in to review
+        </button>
+      </SignInButton>
+    </GlassCard>
+  );
+}
+
 export function PlaceReviewsSection({
   placeId,
   slug,
@@ -163,15 +191,14 @@ export function PlaceReviewsSection({
   initialTotal: number;
   reviewAverage: number | null;
 }) {
-  const { isLoaded, isSignedIn } = useAuth();
   const [page, setPage] = useState(1);
-  const [reviews, setReviews] = useState(initialReviews);
+  const [reviews, setReviews] = useState(initialReviews ?? []);
   const [total, setTotal] = useState(initialTotal);
   const [loading, setLoading] = useState(false);
   const skipInitialFetch = useRef(true);
 
   useEffect(() => {
-    setReviews(initialReviews);
+    setReviews(initialReviews ?? []);
     setTotal(initialTotal);
     setPage(1);
     skipInitialFetch.current = true;
@@ -188,7 +215,7 @@ export function PlaceReviewsSection({
       const next = await fetchPlaceReviews(slug, page);
       if (cancelled) return;
       if (next) {
-        setReviews(next.items);
+        setReviews(next.items ?? []);
         setTotal(next.total);
       }
       setLoading(false);
@@ -204,7 +231,7 @@ export function PlaceReviewsSection({
     void (async () => {
       const next = await fetchPlaceReviews(slug, 1);
       if (next) {
-        setReviews(next.items);
+        setReviews(next.items ?? []);
         setTotal(next.total);
       }
     })();
@@ -212,6 +239,7 @@ export function PlaceReviewsSection({
 
   const totalPages = reviewPageCount(total, REVIEW_PAGE_SIZE);
   const score = reviewAverage != null ? reviewAverage.toFixed(1) : null;
+  const reviewList = reviews ?? [];
 
   return (
     <section className="mt-8 px-margin-mobile md:px-10">
@@ -227,31 +255,15 @@ export function PlaceReviewsSection({
         ) : null}
       </div>
 
-      {!clerkEnabled ? null : !isLoaded ? (
-        <p className="mb-4 font-body-sm text-on-surface-variant">Loading review form…</p>
-      ) : isSignedIn ? (
-        <PlaceReviewForm placeId={placeId} onSaved={handleSaved} />
-      ) : (
-        <GlassCard className="mb-6 p-4">
-          <p className="font-body-sm text-on-surface-variant">Sign in to write a climate review.</p>
-          <SignInButton mode="modal">
-            <button
-              type="button"
-              className="mt-3 rounded-xl bg-primary px-6 py-2.5 font-label-caps text-on-primary"
-            >
-              Sign in to review
-            </button>
-          </SignInButton>
-        </GlassCard>
-      )}
+      {clerkEnabled ? <ReviewAuthGate placeId={placeId} onSaved={handleSaved} /> : null}
 
       {loading ? (
         <p className="text-on-surface-variant">Loading reviews…</p>
-      ) : reviews.length === 0 ? (
+      ) : reviewList.length === 0 ? (
         <GlassCard className="p-4 text-on-surface-variant">No reviews yet.</GlassCard>
       ) : (
         <div className="space-y-4">
-          {reviews.map((review) => (
+          {reviewList.map((review) => (
             <ReviewCard key={review.id} review={review} />
           ))}
         </div>

@@ -9,24 +9,52 @@ import { fetchIsPlaceSaved, savePlaceForUser, unsavePlaceForUser } from '../lib/
 const ACTION_BUTTON_BASE =
   'flex h-12 min-h-12 items-center justify-center gap-2 rounded-xl px-3 font-semibold text-body-sm transition-all active:scale-[0.98]';
 
-export function PlaceDetailActions({
-  placeId,
-  latitude,
-  longitude,
-  address,
-}: {
+const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
+
+type PlaceDetailActionsProps = {
   placeId: string;
   latitude: number;
   longitude: number;
   address?: string | null;
+};
+
+function DirectionsButton({
+  latitude,
+  longitude,
+  address,
+  className,
+}: {
+  latitude: number;
+  longitude: number;
+  address?: string | null;
+  className: string;
 }) {
+  const mapsHref = directionsUrl({ latitude, longitude, address });
+  return (
+    <a
+      href={mapsHref}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`${ACTION_BUTTON_BASE} bg-primary text-on-primary shadow-lg hover:bg-primary/90 ${className}`}
+    >
+      <MaterialIcon name="directions" size={18} />
+      Get Directions
+    </a>
+  );
+}
+
+function PlaceDetailActionsWithAuth({
+  placeId,
+  latitude,
+  longitude,
+  address,
+}: PlaceDetailActionsProps) {
   const { isLoaded, isSignedIn, getToken } = useAuth();
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const mapsHref = directionsUrl({ latitude, longitude, address });
   const stackActions = isLoaded && !isSignedIn;
 
   useEffect(() => {
@@ -57,20 +85,6 @@ export function PlaceDetailActions({
     }
     setBusy(false);
   }
-
-  const directionsButton = (
-    <a
-      href={mapsHref}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`${ACTION_BUTTON_BASE} bg-primary text-on-primary shadow-lg hover:bg-primary/90 ${
-        stackActions ? 'w-full' : 'min-w-0 flex-1'
-      }`}
-    >
-      <MaterialIcon name="directions" size={18} />
-      Get Directions
-    </a>
-  );
 
   let saveButton: ReactNode = null;
   if (!isLoaded) {
@@ -103,10 +117,32 @@ export function PlaceDetailActions({
   return (
     <div>
       <div className={`flex gap-3 ${stackActions ? 'flex-col' : 'flex-row'}`}>
-        {directionsButton}
+        <DirectionsButton
+          latitude={latitude}
+          longitude={longitude}
+          address={address}
+          className={stackActions ? 'w-full' : 'min-w-0 flex-1'}
+        />
         {saveButton}
       </div>
       {error ? <p className="mt-2 text-center font-body-sm text-error">{error}</p> : null}
     </div>
   );
+}
+
+export function PlaceDetailActions(props: PlaceDetailActionsProps) {
+  if (!clerkEnabled) {
+    return (
+      <div className="flex gap-3">
+        <DirectionsButton
+          latitude={props.latitude}
+          longitude={props.longitude}
+          address={props.address}
+          className="min-w-0 flex-1"
+        />
+      </div>
+    );
+  }
+
+  return <PlaceDetailActionsWithAuth {...props} />;
 }

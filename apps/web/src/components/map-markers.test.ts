@@ -16,4 +16,9 @@ describe('freshnessLabel', () => {
     assert.notEqual(freshnessLabel('MODEST_AC'), 'PLEASANT AC');
     assert.notEqual(freshnessLabel('GOOD_VENTILATION'), 'VENTILATED');
   });
+
+  it('returns UNKNOWN for null, empty, or unexpected API values', () => {
+    assert.equal(freshnessLabel(null), 'UNKNOWN');
+    assert.equal(freshnessLabel('NOT_A_REAL_LEVEL' as 'MODEST_AC'), 'UNKNOWN');
+  });
 });

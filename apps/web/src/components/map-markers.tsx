@@ -75,7 +75,9 @@ export function categoryIcon(category: string): MaterialIconName {
 export function freshnessLabel(strength: PlaceDto['aggregatedFreshnessLevel']): string {
   const id = freshnessId(strength);
   if (!id) return 'UNKNOWN';
-  return FRESHNESS_LEVEL_LABELS[id].toUpperCase();
+  const label = FRESHNESS_LEVEL_LABELS[id];
+  if (!label) return 'UNKNOWN';
+  return label.toUpperCase();
 }
 
 export function VerifiedBadge({

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import Map, { AttributionControl, Layer, Marker, Source } from 'react-map-gl';
-import Link from 'next/link';
 import {
   FRESHNESS_LEVEL_LABELS,
   FreshnessBar,
@@ -14,7 +13,6 @@ import {
   PLACE_CATEGORY_ICONS,
   PLACE_CATEGORY_LABELS,
   PLACE_TAG_LABELS,
-  ROUTES,
   filterValidPlaceTags,
   useResolvedThemeId,
   type MaterialIconName,
@@ -44,6 +42,7 @@ import { minFreshnessScore } from '../lib/min-freshness-filter-storage';
 import { AppMobileHeader, AppTopNav } from './AppNav';
 import { SearchRadiusControl } from './SearchRadiusControl';
 import { PlaceMapMarker, UserLocationMarker, VerifiedBadge, freshnessLabel } from './map-markers';
+import { PlaceLink } from './PlaceLink';
 import { exploreSearchOrigin, nearbyPlacesForList } from '../lib/explore-nearby-places';
 import { PlacePhoto } from './PlacePhoto';
 
@@ -129,7 +128,8 @@ function ExplorePreviewCard({
               : '—'}
           </p>
           <div className="mt-6 flex items-center gap-3">
-            {place.aggregatedFreshnessLevel ? (
+            {place.aggregatedFreshnessLevel &&
+            FRESHNESS_LEVEL_LABELS[place.aggregatedFreshnessLevel] ? (
               <span className={`text-sm font-bold ${freshnessLabelClass}`}>
                 {FRESHNESS_LEVEL_LABELS[place.aggregatedFreshnessLevel]}
               </span>
@@ -154,13 +154,13 @@ function ExplorePreviewCard({
               <MaterialIcon name="directions" />
               Get Directions
             </a>
-            <Link
-              href={ROUTES.place(place.slug)}
+            <PlaceLink
+              slug={place.slug}
               className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-secondary-container py-3 font-bold text-on-secondary-container transition-colors hover:bg-secondary-container/80"
             >
               <MaterialIcon name="menu_book" />
               Details
-            </Link>
+            </PlaceLink>
           </div>
         </div>
       </div>
@@ -168,7 +168,7 @@ function ExplorePreviewCard({
   }
 
   return (
-    <Link href={ROUTES.place(place.slug)}>
+    <PlaceLink slug={place.slug}>
       <GlassCard className="flex items-center gap-4 rounded-2xl border border-glass-border p-4 shadow-2xl transition hover:shadow-md">
         <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-primary-container/50 to-secondary-container/40">
           <PlacePhoto
@@ -212,7 +212,7 @@ function ExplorePreviewCard({
           </div>
         </div>
       </GlassCard>
-    </Link>
+    </PlaceLink>
   );
 }
 
