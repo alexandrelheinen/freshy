@@ -51,7 +51,12 @@ Optional: copy `terraform.tfvars.example` → `terraform.tfvars` (gitignored).
 ## Stage 1 safety
 
 - **Never** run `terraform apply` or `terraform destroy` against production in Stage 1.
-- Success = `terraform plan` reports **no changes** after import.
+- Success = `terraform plan` reports **no changes** after import (ignore harmless
+`Redundant ignore_changes` / deprecated `num_tables` warnings on D1).
+
+Cloudflare provider v5 often plans a phantom in-place update on D1 read-only stats
+(`file_size`, `num_tables`, `version`). `d1.tf` uses `ignore_changes` for those
+attributes so Stage 1 stays apply-free. Do not apply to “fix” the phantom diff.
 
 ## Import IDs (after `terraform init`)
 
