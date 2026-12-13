@@ -57,9 +57,10 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       TF_VAR_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      # Existing R2 CI keys; optional dedicated TF_STATE_* overrides if set later.
-      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      # Must be an R2 API token with Object Read & Write on freshy-terraform-state.
+      # Do not reuse R2_* keys scoped only to freshy-assets (they return 403).
+      AWS_ACCESS_KEY_ID: ${{ secrets.TF_STATE_AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.TF_STATE_AWS_SECRET_ACCESS_KEY }}
       AWS_REGION: auto
     steps:
       - uses: actions/checkout@v4
@@ -69,14 +70,18 @@ jobs:
           terraform_version: '1.10.5'
           terraform_wrapper: false
 
-      - name: Require secrets
+      - name: Check state credentials
+        id: creds
         run: |
-          test -n "$CLOUDFLARE_API_TOKEN"
-          test -n "$CLOUDFLARE_ACCOUNT_ID"
-          test -n "$AWS_ACCESS_KEY_ID"
-          test -n "$AWS_SECRET_ACCESS_KEY"
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Skipping terraform plan: set TF_STATE_AWS_ACCESS_KEY_ID and TF_STATE_AWS_SECRET_ACCESS_KEY (R2 Object Read/Write on freshy-terraform-state)."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Write backend.hcl
+        if: steps.creds.outputs.configured == 'true'
         run: |
           cat > backend.hcl <<EOF
           endpoints = {
@@ -85,11 +90,11 @@ jobs:
           EOF
 
       - name: terraform init
+        if: steps.creds.outputs.configured == 'true'
         run: terraform init -backend-config=backend.hcl -input=false
 
       - name: terraform plan
-        # Exit 0 = no changes, 2 = changes present (still OK for PR visibility).
-        # Fail only on real errors (exit 1).
+        if: steps.creds.outputs.configured == 'true'
         run: |
           set +e
           terraform plan -input=false -no-color -detailed-exitcode | tee plan.txt
@@ -101,6 +106,7 @@ jobs:
           exit 0
 
       - name: Upload plan artifact
+        if: steps.creds.outputs.configured == 'true' && hashFiles('infrastructure/terraform/envs/prod/plan.txt') != ''
         uses: actions/upload-artifact@v4
         with:
           name: terraform-prod-plan
