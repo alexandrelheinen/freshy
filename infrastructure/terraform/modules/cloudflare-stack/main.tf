@@ -30,8 +30,10 @@ resource "cloudflare_d1_database" "this" {
 }
 
 resource "cloudflare_r2_bucket" "this" {
-  account_id    = var.account_id
-  name          = var.r2_bucket_name
-  jurisdiction  = var.r2_jurisdiction
-  force_destroy = var.r2_force_destroy
+  account_id   = var.account_id
+  name         = var.r2_bucket_name
+  jurisdiction = var.r2_jurisdiction
+  # Terraform-only flag. Omit (null) for prod imports so plan stays clean;
+  # set true for staging so destroy can empty the bucket.
+  force_destroy = var.r2_force_destroy ? true : null
 }

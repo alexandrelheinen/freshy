@@ -53,6 +53,8 @@ terraform plan   # expect No changes — never apply/destroy prod
 ```
 
 D1 may warn about `ignore_changes` / deprecated `num_tables`; that is provider noise.
+R2 `force_destroy` is Terraform-only: prod omits it (`null`); staging sets `true`
+so destroy can empty the bucket. Never apply that flag onto production.
 
 ## Stage 2 | staging create and destroy
 
