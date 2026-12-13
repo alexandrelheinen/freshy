@@ -1,0 +1,6 @@
+# Copy to terraform.tfvars (gitignored) or export:
+#   export TF_VAR_account_id="$CLOUDFLARE_ACCOUNT_ID"
+#
+# Never commit real account IDs or tokens.
+
+account_id = "your-cloudflare-account-id"

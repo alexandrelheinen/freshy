@@ -1,0 +1,20 @@
+# Local Terraform working directory (providers, modules cache)
+.terraform/
+# Keep .terraform.lock.hcl tracked after the first successful init
+
+# State (never commit — contains resource IDs and can leak secrets)
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+# Variable files with real account IDs / secrets
+*.tfvars
+!*.tfvars.example
+
+# Crash and override noise
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
