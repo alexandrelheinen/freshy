@@ -7,5 +7,14 @@ resource "cloudflare_d1_database" "freshy_db" {
 
   lifecycle {
     prevent_destroy = true
+    # Cloudflare provider v5 can plan phantom in-place updates on read-only D1
+    # stats (file_size / num_tables / version). ignore_changes suppresses that
+    # diff. Terraform may warn these entries are "redundant"; keep them anyway
+    # until the provider stops emitting the phantom plan.
+    ignore_changes = [
+      file_size,
+      num_tables,
+      version,
+    ]
   }
 }
