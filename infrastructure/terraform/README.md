@@ -16,21 +16,21 @@ infrastructure/terraform/
 
 ### Concepts
 
-| Term | Meaning |
-| ---- | ------- |
-| **Module** | Reusable HCL package. Envs call `module "stack"`. |
-| **Environment root** | Own state per dir (`prod` vs `staging`). |
-| **Remote backend** | State stored in R2 (S3 API) instead of a laptop file. |
-| **State lock** | `use_lockfile = true` — R2 conditional write so two applies cannot clash. |
-| **Plan / Apply / Destroy** | Diff / mutate / delete. Prod: plan only in this lab. |
+| Term                       | Meaning                                                                   |
+| -------------------------- | ------------------------------------------------------------------------- |
+| **Module**                 | Reusable HCL package. Envs call `module "stack"`.                         |
+| **Environment root**       | Own state per dir (`prod` vs `staging`).                                  |
+| **Remote backend**         | State stored in R2 (S3 API) instead of a laptop file.                     |
+| **State lock**             | `use_lockfile = true` — R2 conditional write so two applies cannot clash. |
+| **Plan / Apply / Destroy** | Diff / mutate / delete. Prod: plan only in this lab.                      |
 
 ## What Terraform owns
 
-| Env | Pages | D1 | R2 |
-| --- | ----- | -- | -- |
-| **prod** | `getfreshy` | `freshy-db` | `freshy-assets` |
-| **staging** | `getfreshy-staging` | `freshy-db-staging` | `freshy-assets-staging` |
-| **bootstrap** | — | — | `freshy-terraform-state` (state bucket only) |
+| Env           | Pages               | D1                  | R2                                           |
+| ------------- | ------------------- | ------------------- | -------------------------------------------- |
+| **prod**      | `getfreshy`         | `freshy-db`         | `freshy-assets`                              |
+| **staging**   | `getfreshy-staging` | `freshy-db-staging` | `freshy-assets-staging`                      |
+| **bootstrap** | —                   | —                   | `freshy-terraform-state` (state bucket only) |
 
 **Not managed in env stacks:** Worker `freshy-api`, D1 migrations, Pages build/env, object contents.
 
@@ -105,12 +105,12 @@ On PRs touching `infrastructure/terraform/**`:
 
 Repository secrets:
 
-| Secret | Purpose |
-| ------ | ------- |
-| `CLOUDFLARE_API_TOKEN` | Provider (existing) |
-| `CLOUDFLARE_ACCOUNT_ID` | Account + R2 endpoint (existing) |
-| `TF_STATE_AWS_ACCESS_KEY_ID` | R2 access key for state bucket |
-| `TF_STATE_AWS_SECRET_ACCESS_KEY` | R2 secret key for state bucket |
+| Secret                           | Purpose                          |
+| -------------------------------- | -------------------------------- |
+| `CLOUDFLARE_API_TOKEN`           | Provider (existing)              |
+| `CLOUDFLARE_ACCOUNT_ID`          | Account + R2 endpoint (existing) |
+| `TF_STATE_AWS_ACCESS_KEY_ID`     | R2 access key for state bucket   |
+| `TF_STATE_AWS_SECRET_ACCESS_KEY` | R2 secret key for state bucket   |
 
 ## Safety
 
