@@ -89,18 +89,18 @@ flowchart TB
 
 ### GitHub Actions secrets
 
-| Secret                           | Used for                                                                  |
-| -------------------------------- | ------------------------------------------------------------------------- |
-| `CLOUDFLARE_API_TOKEN`           | Worker deploy + D1 migrations (required for API CD)                       |
-| `CLOUDFLARE_ACCOUNT_ID`          | Wrangler account ID (required for API CD)                                 |
-| `TF_STATE_AWS_ACCESS_KEY_ID`     | Terraform remote state on R2 (optional; falls back to `R2_ACCESS_KEY_ID`) |
-| `TF_STATE_AWS_SECRET_ACCESS_KEY` | Terraform remote state on R2 (optional; falls back to `R2_SECRET_*`)      |
-| `R2_ACCOUNT_ID`                  | Upload CI screenshots to R2 (optional)                                    |
-| `R2_ACCESS_KEY_ID`               | R2 API + Terraform state fallback (optional)                              |
-| `R2_SECRET_ACCESS_KEY`           | R2 API + Terraform state fallback (optional)                              |
-| `R2_BUCKET_NAME`                 | `freshy-assets` (optional)                                                |
-| `R2_PUBLIC_URL`                  | Public URL for screenshot links in PR comments (optional)                 |
-| `EXPO_TOKEN`                     | Mobile EAS builds on release (optional)                                   |
+| Secret                           | Used for                                                                |
+| -------------------------------- | ----------------------------------------------------------------------- |
+| `CLOUDFLARE_API_TOKEN`           | Worker deploy + D1 migrations (required for API CD)                     |
+| `CLOUDFLARE_ACCOUNT_ID`          | Wrangler account ID (required for API CD)                               |
+| `TF_STATE_AWS_ACCESS_KEY_ID`     | Terraform remote state on R2 (`freshy-terraform-state` only; optional)  |
+| `TF_STATE_AWS_SECRET_ACCESS_KEY` | Terraform remote state on R2 (optional; do not reuse `R2_*` asset keys) |
+| `R2_ACCOUNT_ID`                  | Upload CI screenshots to R2 (optional)                                  |
+| `R2_ACCESS_KEY_ID`               | R2 API for `freshy-assets` CI uploads (optional)                        |
+| `R2_SECRET_ACCESS_KEY`           | R2 API for `freshy-assets` CI uploads (optional)                        |
+| `R2_BUCKET_NAME`                 | `freshy-assets` (optional)                                              |
+| `R2_PUBLIC_URL`                  | Public URL for screenshot links in PR comments (optional)               |
+| `EXPO_TOKEN`                     | Mobile EAS builds on release (optional)                                 |
 
 **Docs:** [.github/workflows/ci.yml](../.github/workflows/ci.yml), [migrate-database.yml](../.github/workflows/migrate-database.yml)
 
