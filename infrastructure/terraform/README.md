@@ -7,21 +7,22 @@ Worker deploys and D1 schema stay on **wrangler** and **Drizzle**.
 
 ```text
 infrastructure/terraform/
+├── bootstrap/                  # one-time local state: create freshy-terraform-state
 ├── modules/cloudflare-stack/   # reusable module (Pages + D1 + R2)
 ├── envs/prod/                  # production (import / plan only in this lab)
 ├── envs/staging/               # ephemeral stack (plan / apply / destroy)
 └── scripts/
 ```
 
-### Concepts (Stage 2)
+### Concepts
 
 | Term | Meaning |
 | ---- | ------- |
-| **Module** | Reusable HCL package with inputs (`variables`) and outputs. Envs call `module "stack"`. |
-| **Environment root** | A directory with its own state (`envs/prod` vs `envs/staging`). Separate state = isolation. |
-| **Plan** | Read-only diff. |
-| **Apply** | Create/update real resources (staging only in this lab). |
-| **Destroy** | Delete resources tracked in that env’s state (staging only). |
+| **Module** | Reusable HCL package. Envs call `module "stack"`. |
+| **Environment root** | Own state per dir (`prod` vs `staging`). |
+| **Remote backend** | State stored in R2 (S3 API) instead of a laptop file. |
+| **State lock** | `use_lockfile = true` — R2 conditional write so two applies cannot clash. |
+| **Plan / Apply / Destroy** | Diff / mutate / delete. Prod: plan only in this lab. |
 
 ## What Terraform owns
 
@@ -29,8 +30,9 @@ infrastructure/terraform/
 | --- | ----- | -- | -- |
 | **prod** | `getfreshy` | `freshy-db` | `freshy-assets` |
 | **staging** | `getfreshy-staging` | `freshy-db-staging` | `freshy-assets-staging` |
+| **bootstrap** | — | — | `freshy-terraform-state` (state bucket only) |
 
-**Not managed:** Worker `freshy-api`, D1 migrations, Pages build/env secrets, R2 object contents.
+**Not managed in env stacks:** Worker `freshy-api`, D1 migrations, Pages build/env, object contents.
 
 ## Auth
 
@@ -41,40 +43,84 @@ export CLOUDFLARE_ACCOUNT_ID="..."
 export TF_VAR_account_id="$CLOUDFLARE_ACCOUNT_ID"
 ```
 
-## Stage 1 (done) | import production
-
-Historical root-level HCL was replaced by `envs/prod` + the module. If you still have
-Stage 1 state at `infrastructure/terraform/terraform.tfstate`:
+For remote state (Stage 3), also export R2 API token keys (Object Read & Write on
+`freshy-terraform-state` only):
 
 ```bash
-bash infrastructure/terraform/scripts/migrate-stage1-state-to-prod.sh
-cd infrastructure/terraform/envs/prod
-terraform plan   # expect No changes — never apply/destroy prod
+export AWS_ACCESS_KEY_ID="..."
+export AWS_SECRET_ACCESS_KEY="..."
 ```
 
-D1 may warn about `ignore_changes` / deprecated `num_tables`; that is provider noise.
-R2 `force_destroy` is Terraform-only: prod omits it (`null`); staging sets `true`
-so destroy can empty the bucket. Never apply that flag onto production.
+## Stage 1–2 (done)
 
-## Stage 2 | staging create and destroy
+Import prod into `envs/prod`, module + staging create/destroy. See git history on
+`feat/terraform-lab` / PR discussion. D1 `ignore_changes` warnings are provider noise.
+
+## Stage 3 | remote state on R2 + CI plan
+
+### 1. Create the state bucket (bootstrap, local state)
 
 ```bash
-cd infrastructure/terraform/envs/staging
+cd infrastructure/terraform/bootstrap
 terraform init
-terraform plan     # expect 3 to add
-terraform apply    # creates getfreshy-staging, freshy-db-staging, freshy-assets-staging
-terraform output
-terraform destroy  # tears the staging stack down
+terraform plan    # 1 to add: freshy-terraform-state
+terraform apply   # one-time
 ```
 
-Safety:
+Keep bootstrap state **local** (chicken-and-egg). Prefer a private bucket — do not reuse
+`freshy-assets`.
+
+Or: `wrangler r2 bucket create freshy-terraform-state`.
+
+### 2. Create a scoped R2 API token
+
+Dashboard → R2 → Manage R2 API Tokens → Object Read & Write on `freshy-terraform-state`.
+Save Access Key ID + Secret Access Key.
+
+### 3. Migrate env state to R2
+
+```bash
+# in each env:
+cp backend.hcl.example backend.hcl
+# edit endpoints s3 URL with your account id
+
+export AWS_ACCESS_KEY_ID="..."
+export AWS_SECRET_ACCESS_KEY="..."
+
+bash ../../scripts/migrate-local-state-to-r2.sh .
+# or: terraform init -backend-config=backend.hcl -migrate-state
+
+terraform plan   # prod: No changes
+```
+
+### 4. GitHub Actions
+
+Workflow: [`.github/workflows/terraform.yml`](../../.github/workflows/terraform.yml)
+
+On PRs touching `infrastructure/terraform/**`:
+
+- `terraform fmt -check -recursive`
+- `terraform validate` (prod, staging, bootstrap; `-backend=false`)
+- `terraform plan` for **prod** (needs remote state + secrets)
+
+Repository secrets:
+
+| Secret | Purpose |
+| ------ | ------- |
+| `CLOUDFLARE_API_TOKEN` | Provider (existing) |
+| `CLOUDFLARE_ACCOUNT_ID` | Account + R2 endpoint (existing) |
+| `TF_STATE_AWS_ACCESS_KEY_ID` | R2 access key for state bucket |
+| `TF_STATE_AWS_SECRET_ACCESS_KEY` | R2 secret key for state bucket |
+
+## Safety
 
 - **prod:** never `apply` / `destroy` in this lab.
-- **staging:** apply/destroy are intentional; names are isolated from production.
-- Never commit `*.tfstate` or `*.tfvars`.
+- **staging:** apply/destroy OK; names are isolated.
+- Never commit `*.tfstate`, `*.tfvars`, or `backend.hcl`.
 
 ## Related docs
 
 - [docs/platforms.md](../../docs/platforms.md)
 - [docs/infrastructure.md](../../docs/infrastructure.md)
 - [infrastructure/cloudflare/README.md](../cloudflare/README.md)
+- [Cloudflare: Remote R2 backend](https://developers.cloudflare.com/terraform/advanced-topics/remote-backend/)

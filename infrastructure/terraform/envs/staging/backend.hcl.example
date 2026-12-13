@@ -1,0 +1,4 @@
+# Copy to backend.hcl (gitignored).
+endpoints = {
+  s3 = "https://YOUR_ACCOUNT_ID.r2.cloudflarestorage.com"
+}
