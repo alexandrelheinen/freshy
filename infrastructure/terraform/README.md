@@ -77,6 +77,17 @@ Or: `wrangler r2 bucket create freshy-terraform-state`.
 Dashboard → R2 → Manage R2 API Tokens → Object Read & Write on `freshy-terraform-state`.
 Save Access Key ID + Secret Access Key.
 
+Or automate (needs `CLOUDFLARE_API_TOKEN` with **Account API Tokens Write**):
+
+```bash
+export CLOUDFLARE_API_TOKEN="..."
+export CLOUDFLARE_ACCOUNT_ID="..."
+bash scripts/create-tf-state-r2-credentials.sh
+```
+
+This creates bucket-scoped R2 S3 credentials and sets `TF_STATE_AWS_*` on
+`alexandrelheinen/freshy` when `gh` is installed (`SET_GH_SECRETS=0` to skip).
+
 ### 3. Migrate env state to R2
 
 ```bash
