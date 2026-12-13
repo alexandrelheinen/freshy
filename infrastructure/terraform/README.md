@@ -101,16 +101,19 @@ On PRs touching `infrastructure/terraform/**`:
 
 - `terraform fmt -check -recursive`
 - `terraform validate` (prod, staging, bootstrap; `-backend=false`)
-- `terraform plan` for **prod** (needs remote state + secrets)
+- `terraform plan` for **prod** when `TF_STATE_*` secrets are set
 
 Repository secrets:
 
-| Secret                           | Purpose                          |
-| -------------------------------- | -------------------------------- |
-| `CLOUDFLARE_API_TOKEN`           | Provider (existing)              |
-| `CLOUDFLARE_ACCOUNT_ID`          | Account + R2 endpoint (existing) |
-| `TF_STATE_AWS_ACCESS_KEY_ID`     | R2 access key for state bucket   |
-| `TF_STATE_AWS_SECRET_ACCESS_KEY` | R2 secret key for state bucket   |
+| Secret                           | Purpose                                   |
+| -------------------------------- | ----------------------------------------- |
+| `CLOUDFLARE_API_TOKEN`           | Provider (existing)                       |
+| `CLOUDFLARE_ACCOUNT_ID`          | Account + R2 endpoint (existing)          |
+| `TF_STATE_AWS_ACCESS_KEY_ID`     | R2 key scoped to `freshy-terraform-state` |
+| `TF_STATE_AWS_SECRET_ACCESS_KEY` | R2 secret for that token                  |
+
+Without `TF_STATE_*`, CI still runs `fmt` + `validate` and skips `plan` with a
+warning. Do not reuse `R2_*` if they only cover `freshy-assets` (HTTP 403).
 
 ## Safety
 
