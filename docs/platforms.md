@@ -93,6 +93,8 @@ flowchart TB
 | ----------------------- | --------------------------------------------------------- |
 | `CLOUDFLARE_API_TOKEN`  | Worker deploy + D1 migrations (required for API CD)       |
 | `CLOUDFLARE_ACCOUNT_ID` | Wrangler account ID (required for API CD)                 |
+| `TF_STATE_AWS_ACCESS_KEY_ID` | Terraform remote state on R2 (optional; see `infrastructure/terraform/`) |
+| `TF_STATE_AWS_SECRET_ACCESS_KEY` | Terraform remote state on R2 (optional)              |
 | `R2_ACCOUNT_ID`         | Upload CI screenshots to R2 (optional)                    |
 | `R2_ACCESS_KEY_ID`      | R2 API (optional)                                         |
 | `R2_SECRET_ACCESS_KEY`  | R2 API (optional)                                         |

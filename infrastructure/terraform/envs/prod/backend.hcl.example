@@ -1,0 +1,4 @@
+# Copy to backend.hcl (gitignored). Do not commit real account IDs if you prefer not to.
+endpoints = {
+  s3 = "https://YOUR_ACCOUNT_ID.r2.cloudflarestorage.com"
+}

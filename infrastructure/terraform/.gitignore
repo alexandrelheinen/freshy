@@ -11,6 +11,10 @@
 *.tfvars
 !*.tfvars.example
 
+# Partial backend configs (R2 endpoint with account ID)
+backend.hcl
+!backend.hcl.example
+
 # Crash and override noise
 crash.log
 crash.*.log
