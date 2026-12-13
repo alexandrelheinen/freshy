@@ -169,6 +169,22 @@ export interface PlaceDetailDto extends PlaceDto {
   reviewAverage?: number | null;
 }
 
+/** Normalize place-detail review fields so missing API arrays cannot crash the client. */
+export function normalizePlaceDetailReviews(place: {
+  reviews?: PlaceReviewDto[] | null;
+  reviewTotal?: number;
+  reviewAverage?: number | null;
+}): { reviews: PlaceReviewDto[]; total: number; average: number | null } {
+  const reviews = place.reviews ?? [];
+  const total = place.reviewTotal ?? reviews.length;
+  const average =
+    place.reviewAverage ??
+    (reviews.length > 0
+      ? reviews.reduce((sum, review) => sum + review.acStrength, 0) / reviews.length
+      : null);
+  return { reviews, total, average };
+}
+
 export const CATEGORY_PLACES_PAGE_SIZE = PLACE_LIST_PAGE_SIZE;
 
 export interface CategoryPlacesPageDto {

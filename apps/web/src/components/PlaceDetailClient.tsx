@@ -26,7 +26,13 @@ const PlaceReviewsSection = dynamic(
   () => import('./PlaceReviewsSection').then((m) => ({ default: m.PlaceReviewsSection })),
   { ssr: false },
 );
-import { directionsUrl, freshnessBarState, staticMapUrl, type PlaceDetailDto } from '../lib/api';
+import {
+  directionsUrl,
+  freshnessBarState,
+  normalizePlaceDetailReviews,
+  staticMapUrl,
+  type PlaceDetailDto,
+} from '../lib/api';
 
 import { getApiBase } from '../lib/api-base';
 import { placePageTitle } from '../lib/place-page-title';
@@ -123,6 +129,7 @@ export function PlaceDetailClient({ slug }: { slug: string }) {
   }
 
   const freshness = freshnessBarState(place.aggregatedFreshnessLevel);
+  const reviewState = normalizePlaceDetailReviews(place);
 
   return (
     <div className="min-h-screen pb-8" data-page="place-detail">
@@ -187,9 +194,9 @@ export function PlaceDetailClient({ slug }: { slug: string }) {
                 <FreshnessSnowflakes segments={freshness.segments} tone={freshness.tone} />
               </div>
               <span className="mt-1 font-body-sm font-semibold text-primary">
-                {place.aggregatedFreshnessLevel
-                  ? FRESHNESS_LEVEL_LABELS[place.aggregatedFreshnessLevel]
-                  : 'Unknown'}
+                {(place.aggregatedFreshnessLevel &&
+                  FRESHNESS_LEVEL_LABELS[place.aggregatedFreshnessLevel]) ||
+                  'Unknown'}
               </span>
             </GlassCard>
           </section>
@@ -238,15 +245,9 @@ export function PlaceDetailClient({ slug }: { slug: string }) {
         <PlaceReviewsSection
           placeId={place.id}
           slug={place.slug}
-          initialReviews={place.reviews}
-          initialTotal={place.reviewTotal ?? place.reviews.length}
-          reviewAverage={
-            place.reviewAverage ??
-            (place.reviews.length > 0
-              ? place.reviews.reduce((sum, review) => sum + review.acStrength, 0) /
-                place.reviews.length
-              : null)
-          }
+          initialReviews={reviewState.reviews}
+          initialTotal={reviewState.total}
+          reviewAverage={reviewState.average}
         />
 
         <section className="mt-10 px-margin-mobile pb-8 md:px-10">

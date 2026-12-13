@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { FreshnessBar, GlassCard, MaterialIcon, ROUTES } from '@freshy/ui';
 import { AppMobileHeader, AppTopNav } from './AppNav';
+import { PlaceLink } from './PlaceLink';
 import { PlaceListCard } from './PlaceListCard';
 import { PlaceListPaginationBar } from './PlaceListClient';
 import { type PlaceDto } from '../lib/api';
@@ -30,7 +31,7 @@ type ProfileTab = 'saved' | 'reviews';
 
 function ReviewRow({ review }: { review: UserReviewDto }) {
   return (
-    <Link href={ROUTES.place(review.place.slug)}>
+    <PlaceLink slug={review.place.slug}>
       <GlassCard className="p-4 transition-transform hover:translate-x-1">
         <div className="flex items-start justify-between gap-2">
           <p className="truncate font-title-md text-on-surface">{review.place.name}</p>
@@ -50,7 +51,7 @@ function ReviewRow({ review }: { review: UserReviewDto }) {
           </p>
         ) : null}
       </GlassCard>
-    </Link>
+    </PlaceLink>
   );
 }
 

@@ -1,10 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import {
   PLACE_TAG_LABELS,
   MaterialIcon,
-  ROUTES,
   filterValidPlaceTags,
   type PlaceCategory,
 } from '@freshy/ui';
@@ -14,6 +12,7 @@ import { formatPlaceDistanceFromUser } from '../lib/place-distance';
 import { useUserLocation } from '../lib/use-user-location';
 import { freshnessLabel } from './map-markers';
 import { FreshnessBar } from '@freshy/ui';
+import { PlaceLink } from './PlaceLink';
 import { PlacePhoto } from './PlacePhoto';
 
 export function PlaceListCard({
@@ -35,7 +34,7 @@ export function PlaceListCard({
   const distanceLabel = formatPlaceDistanceFromUser(place, location);
 
   return (
-    <Link href={ROUTES.place(place.slug)} className="group block">
+    <PlaceLink slug={place.slug} className="group block">
       <article className="overflow-hidden rounded-xl border border-outline-variant/10 bg-surface-container-lowest shadow-card">
         <div className="relative h-28 w-full overflow-hidden bg-gradient-to-br from-primary-container/40 to-secondary-container/30">
           <PlacePhoto
@@ -118,6 +117,6 @@ export function PlaceListCard({
           </div>
         </div>
       </article>
-    </Link>
+    </PlaceLink>
   );
 }

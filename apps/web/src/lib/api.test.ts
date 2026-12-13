@@ -14,6 +14,7 @@ import {
   formatWalkTime,
   freshnessBarState,
   mergeDraftPlacesIntoResults,
+  normalizePlaceDetailReviews,
   placeMatchesMinFreshnessFilter,
   isPlaceVerified,
 } from './api';
@@ -37,6 +38,59 @@ describe('@freshy/web api helpers', () => {
     assert.equal(freshnessBarState('VERY_COLD_AC').segments, 3);
     assert.equal(freshnessBarState('GOOD_VENTILATION').segments, 1);
     assert.equal(freshnessBarState('NATURALLY_FRESH').tone, 'green');
+  });
+
+  it('normalizes missing place reviews without throwing', () => {
+    assert.deepEqual(normalizePlaceDetailReviews({ reviews: null }), {
+      reviews: [],
+      total: 0,
+      average: null,
+    });
+    assert.deepEqual(normalizePlaceDetailReviews({}), {
+      reviews: [],
+      total: 0,
+      average: null,
+    });
+    assert.deepEqual(
+      normalizePlaceDetailReviews({
+        reviews: [
+          {
+            id: 'r1',
+            comment: null,
+            acStrength: 4,
+            createdAt: '2026-01-01T00:00:00.000Z',
+            user: { displayName: 'A', username: 'a', avatarUrl: null },
+          },
+          {
+            id: 'r2',
+            comment: null,
+            acStrength: 2,
+            createdAt: '2026-01-02T00:00:00.000Z',
+            user: { displayName: 'B', username: 'b', avatarUrl: null },
+          },
+        ],
+      }),
+      {
+        reviews: [
+          {
+            id: 'r1',
+            comment: null,
+            acStrength: 4,
+            createdAt: '2026-01-01T00:00:00.000Z',
+            user: { displayName: 'A', username: 'a', avatarUrl: null },
+          },
+          {
+            id: 'r2',
+            comment: null,
+            acStrength: 2,
+            createdAt: '2026-01-02T00:00:00.000Z',
+            user: { displayName: 'B', username: 'b', avatarUrl: null },
+          },
+        ],
+        total: 2,
+        average: 3,
+      },
+    );
   });
 
   it('builds directions URL from address when available', () => {
