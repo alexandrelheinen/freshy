@@ -8,5 +8,8 @@
 @.guidelines/languages/ts.md
 @.guidelines/languages/py.md
 @.guidelines/languages/sh.md
+@.guidelines/languages/wrangler.md
+@.guidelines/languages/html.md
+@.guidelines/skills/AGENTS.md
 
 For this project's own conventions, read [CONTRIBUTING.md](CONTRIBUTING.md).
