@@ -3,7 +3,7 @@ description: Freshy contribution standards: writing, naming, TDD, and idiomatic 
 alwaysApply: true
 ---
 
-# Freshy | contribution and writing standards
+# Freshy - contribution and writing standards
 
 This file is a bridge only. Read [CONTRIBUTING.md](../../CONTRIBUTING.md) before editing this repo: it is the single entry point for Freshy's own policy (language, naming, code style, testing, PR requirements, local setup). Generic engineering practice (TDD, git workflow, commit format, review, naming, writing style) lives in the shared [.guidelines/](../../.guidelines/) submodule, indexed from [AGENTS.md](../../AGENTS.md).
 
